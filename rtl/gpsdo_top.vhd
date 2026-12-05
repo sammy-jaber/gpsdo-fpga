@@ -74,6 +74,7 @@ begin
     u_rst_sync : entity work.rst_sync
         port map(
             clk     => clk_10mhz,
+            rst_in  => '0', -- tied low until PLL lock detection is implemented
             rst_out => rst
         );
 
