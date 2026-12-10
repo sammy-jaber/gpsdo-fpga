@@ -34,7 +34,7 @@ begin
         ); 
         
     -- Clock generation
-    clk <= not clk after 10 ns;
+    clk <= not clk after 50 ns;
 
     -- Reset generation
     rst <= '1', '0' after 100 ns;
@@ -45,10 +45,14 @@ begin
     -- Check the output of the PPS timing generator
     p_check : process
     begin
-        wait for 1000 ns;
-        assert local_pps = '1' report "PPS not generated" severity failure;
+        wait for 1110 ns;
+        assert local_pps = '0' report "Phase jump not detected" severity failure;
+        wait for 500 ns;
+        assert local_pps = '1' report "Pulse not detetced" severity failure;
         wait for 100 ns;
-        assert local_pps = '0' report "PPS pulse too long" severity failure;
+        assert local_pps = '0' report "Pulse too long" severity failure;
+        wait 850 ns;
+        assert local_pps = '1' report "Second pulse not detected" severity failure;
         report "Testbench passed" severity note;
         wait;
     end process p_check;
