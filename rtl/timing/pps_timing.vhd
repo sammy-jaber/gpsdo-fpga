@@ -12,6 +12,9 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
 entity pps_timing is
+    generic (
+        count_max : natural := 9999999 -- 10 MHz clock, so 10 million cycles for 1 second
+    )
     port (
         clk        : in std_logic;
         rst        : in std_logic;
@@ -34,8 +37,8 @@ begin
         elsif rising_edge(clk) then
             if phase_jump = '1' then -- Realign pps phase on request
                 pps_counter <= (others => '0');
-                pps_reg     <= '0';          -- No pps pulse on the same clock as phase jump
-            elsif pps_counter = 9999999 then -- 10 MHz clock, so 10 million cycles for 1 second
+                pps_reg     <= '0'; -- No pps pulse on the same clock as phase jump
+            elsif pps_counter = count_max then
                 pps_counter <= (others => '0');
                 pps_reg     <= '1';
             else

@@ -20,10 +20,12 @@ end entity rst_sync;
 
 architecture rtl of rst_sync is
 
-    signal rst_ff : std_logic_vector(1 downto 0) := "11"; -- Two flop synzchronizer
+    signal rst_ff                 : std_logic_vector(1 downto 0) := "11"; -- Two flop synzchronizer
+    attribute async_reg           : string;
+    attribute async_reg of rst_ff : signal is "TRUE";
 
 begin
-    p_rst_sync : process(clk, rst_in)
+    p_rst_sync : process (clk, rst_in)
     begin
         if rst_in = '1' then
             rst_ff <= "11";
@@ -36,6 +38,3 @@ begin
     rst_out <= rst_ff(1);
 
 end architecture rtl;
-
-
-    
