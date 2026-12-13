@@ -40,16 +40,15 @@ begin
     -- Clock generation
     clk <= not clk after 50 ns;
 
-    -- Reset generation
-    rst <= '1', '0' after 100 ns;
-
     -- Check the output of the PPS timing generator
     p_check : process
     begin
         test_runner_setup(runner, runner_cfg);
         while test_suite loop
             if run("phase_jump_realigns") then
-                wait for 500 ns;
+                wait for 100 ns;
+                rst <= '0';
+                wait for 400 ns;
                 phase_jump <= '1';
                 wait for 100 ns;
                 phase_jump <= '0';
@@ -62,12 +61,25 @@ begin
                 wait for 900 ns;
                 check_equal(local_pps, '1', "Second pulse not detected");
             elsif run("normal_pulse") then
-                wait for 1100 ns;
+                wait for 100 ns;
+                rst <= '0';
+                wait for 1000 ns;
                 check_equal(local_pps, '1', "First pulse not detected");
                 wait for 500 ns;
                 check_equal(local_pps, '0', "Pulse not cleared");
                 wait for 500 ns;
                 check_equal(local_pps, '1', "Second pulse not detected");
+            elsif run("reset_mid_count") then
+                wait for 100 ns;
+                rst <= '0';
+                wait for 500 ns;
+                rst <= '1';
+                wait for 100 ns;
+                rst <= '0';
+                wait for 400 ns;
+                check_equal(local_pps, '0', "Reset did not restart count");
+                wait for 600 ns;
+                check_equal(local_pps, '1', "Pulse not detected after reset");
             end if;
         end loop;
         test_runner_cleanup(runner);
