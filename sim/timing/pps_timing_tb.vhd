@@ -43,21 +43,33 @@ begin
     -- Reset generation
     rst <= '1', '0' after 100 ns;
 
-    -- Phase jump generation
-    phase_jump <= '0', '1' after 500 ns, '0' after 600 ns;
-
     -- Check the output of the PPS timing generator
     p_check : process
     begin
         test_runner_setup(runner, runner_cfg);
-        wait for 1110 ns;
-        check_equal(local_pps, '0', "Phase jump not detected");
-        wait for 500 ns;
-        check_equal(local_pps, '1', "Pulse not detected");
-        wait for 100 ns;
-        check_equal(local_pps, '0', "Pulse too long");
-        wait for 900 ns;
-        check_equal(local_pps, '1', "Second pulse not detected");
+        while test_suite loop
+            if run("phase_jump_realigns") then
+                wait for 500 ns;
+                phase_jump <= '1';
+                wait for 100 ns;
+                phase_jump <= '0';
+                wait for 510 ns;
+                check_equal(local_pps, '0', "Phase jump not detected");
+                wait for 500 ns;
+                check_equal(local_pps, '1', "Pulse not detected");
+                wait for 100 ns;
+                check_equal(local_pps, '0', "Pulse too long");
+                wait for 900 ns;
+                check_equal(local_pps, '1', "Second pulse not detected");
+            elsif run("normal_pulse") then
+                wait for 1100 ns;
+                check_equal(local_pps, '1', "First pulse not detected");
+                wait for 500 ns;
+                check_equal(local_pps, '0', "Pulse not cleared");
+                wait for 500 ns;
+                check_equal(local_pps, '1', "Second pulse not detected");
+            end if;
+        end loop;
         test_runner_cleanup(runner);
     end process p_check;
 end architecture sim;
