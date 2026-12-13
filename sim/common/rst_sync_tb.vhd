@@ -10,7 +10,11 @@
 library ieee;
 use ieee.std_logic_1164.all;
 
+library vunit_lib;
+context vunit_lib.vunit_context;
+
 entity rst_sync_tb is
+    generic (runner_cfg : string);
 end entity rst_sync_tb;
 
 architecture sim of rst_sync_tb is
@@ -36,14 +40,15 @@ begin
 
     -- Check the output of the reset synchronizer
     p_check : process
+
     begin
+        test_runner_setup(runner, runner_cfg);
         wait for 300 ns;
-        assert rst_out = '1' report "Reset released too early" severity failure;
+        check_equal(rst_out, '1', "Reset released too early");
         wait for 60 ns;
-        assert rst_out = '0' report "Reset not released" severity failure;
+        check_equal(rst_out, '0', "Reset not released");
         wait for 41 ns;
-        assert rst_out = '1' report "Reset not asserted immediately" severity failure;
-        report "Testbench passed" severity note;
-        wait;
+        check_equal(rst_out, '1', "Reset not asserted immediately");
+        test_runner_cleanup(runner);
     end process p_check;
 end architecture sim;
