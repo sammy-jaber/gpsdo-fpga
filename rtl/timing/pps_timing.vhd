@@ -14,7 +14,7 @@ use ieee.numeric_std.all;
 entity pps_timing is
     generic (
         count_max : natural := 9999999 -- 10 MHz clock, so 10 million cycles for 1 second
-    )
+    );
     port (
         clk        : in std_logic;
         rst        : in std_logic;
@@ -26,7 +26,7 @@ end entity pps_timing;
 architecture rtl of pps_timing is
 
     signal pps_counter : unsigned(23 downto 0) := (others => '0'); -- Counts 10 MHz clock cycles
-    signal pps_reg     : std_logic             := '0'; -- Register pps output 1 clock wide 
+    signal pps_reg     : std_logic             := '0';             -- Register pps output 1 clock wide 
 
 begin
     p_pps_counter : process (clk, rst)
