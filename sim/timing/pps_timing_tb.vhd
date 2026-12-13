@@ -10,7 +10,11 @@
 library ieee;
 use ieee.std_logic_1164.all;
 
+library vunit_lib;
+context vunit_lib.vunit_context;
+
 entity pps_timing_tb is
+    generic (runner_cfg : string);
 end entity pps_timing_tb;
 
 architecture sim of pps_timing_tb is
@@ -31,8 +35,8 @@ begin
             rst        => rst,
             phase_jump => phase_jump,
             local_pps  => local_pps
-        ); 
-        
+        );
+
     -- Clock generation
     clk <= not clk after 50 ns;
 
@@ -41,19 +45,19 @@ begin
 
     -- Phase jump generation
     phase_jump <= '0', '1' after 500 ns, '0' after 600 ns;
-    
+
     -- Check the output of the PPS timing generator
     p_check : process
     begin
+        test_runner_setup(runner, runner_cfg);
         wait for 1110 ns;
-        assert local_pps = '0' report "Phase jump not detected" severity failure;
+        check_equal(local_pps, '0', "Phase jump not detected");
         wait for 500 ns;
-        assert local_pps = '1' report "Pulse not detetced" severity failure;
+        check_equal(local_pps, '1', "Pulse not detected");
         wait for 100 ns;
-        assert local_pps = '0' report "Pulse too long" severity failure;
-        wait 850 ns;
-        assert local_pps = '1' report "Second pulse not detected" severity failure;
-        report "Testbench passed" severity note;
-        wait;
+        check_equal(local_pps, '0', "Pulse too long");
+        wait for 900 ns;
+        check_equal(local_pps, '1', "Second pulse not detected");
+        test_runner_cleanup(runner);
     end process p_check;
 end architecture sim;
