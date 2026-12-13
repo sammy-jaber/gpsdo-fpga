@@ -80,6 +80,16 @@ begin
                 check_equal(local_pps, '0', "Reset did not restart count");
                 wait for 600 ns;
                 check_equal(local_pps, '1', "Pulse not detected after reset");
+            elsif run("jump_on_pulse") then
+                wait for 100 ns;
+                rst <= '0';
+                wait for 900 ns;
+                phase_jump <= '1';
+                wait for 100 ns;
+                phase_jump <= '0';
+                check_equal(local_pps, '0', "Pulse not suppressed after phase jump");
+                wait for 1000 ns;
+                check_equal(local_pps, '1', "Pulse not detected after phase jump");
             end if;
         end loop;
         test_runner_cleanup(runner);
