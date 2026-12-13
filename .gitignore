@@ -21,6 +21,7 @@ work/
 *.ghw
 *.vcd
 *.wdb
+*.vunit_out/
 
 # Python
 __pycache__/
