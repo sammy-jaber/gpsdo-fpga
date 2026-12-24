@@ -20,3 +20,12 @@ entity pps_stretch is
         pps_out      : out std_logic
     );
 end entity pps_stretch;
+
+architecture rtl of pps_stretch is
+
+    signal prescaler     : unsigned(3 downto 0)  := (others => '0'); -- One microsecond tick counter
+    signal width_count   : unsigned(18 downto 0) := (others => '0'); -- Microseconds elapsed in pulse
+    signal pps_stretched : std_logic             := '0';             -- Registered stretched PPS output
+
+begin
+    
