@@ -65,8 +65,9 @@ architecture structural of gpsdo_top is
     signal dac_value  : unsigned(19 downto 0); -- DAC value to set (20 bits)
     signal locked     : std_logic;             -- GPSDO is locked
 
-    -- SCI to control
-    signal settings : std_logic_vector(31 downto 0); -- to become a record
+    -- SCI outputs
+    signal settings     : std_logic_vector(31 downto 0); -- to become a record
+    signal pps_width_us : unsigned(18 downto 0);         -- PPS output width in microseconds
 
 begin
 
@@ -132,18 +133,28 @@ begin
     -- Serial Command Interface
     u_sci : entity work.sci
         port map(
-            clk       => clk_10mhz,
-            rst       => rst,
-            sci_rx    => sci_rx,
-            sci_tx    => sci_tx,
-            settings  => settings,
-            dac_value => dac_value,
-            locked    => locked
+            clk          => clk_10mhz,
+            rst          => rst,
+            sci_rx       => sci_rx,
+            sci_tx       => sci_tx,
+            settings     => settings,
+            dac_value    => dac_value,
+            locked       => locked,
+            pps_width_us => pps_width_us
+        );
+
+    -- PPS Pulse Stretcher
+    u_pps_pulse_stretch : entity work.pps_pulse_stretch
+        port map(
+            clk          => clk_10mhz,
+            rst          => rst,
+            pps_in       => local_pps,
+            pps_width_us => pps_width_us,
+            pps_out      => pps_out
         );
 
     -- Direct connections to pins
     lock_led <= locked;
-    pps_out  <= local_pps;
     tdc_pps  <= local_pps;
 
 end architecture structural;
