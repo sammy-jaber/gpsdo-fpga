@@ -144,7 +144,7 @@ begin
         );
 
     -- PPS Pulse Stretcher
-    u_pps_pulse_stretch : entity work.pps_pulse_stretch
+    u_pps_stretch : entity work.pps_stretch
         port map(
             clk          => clk_10mhz,
             rst          => rst,
