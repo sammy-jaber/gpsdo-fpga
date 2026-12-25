@@ -51,4 +51,5 @@ begin
         check_equal(rst_out, '1', "Reset not asserted immediately");
         test_runner_cleanup(runner);
     end process p_check;
+    
 end architecture sim;
