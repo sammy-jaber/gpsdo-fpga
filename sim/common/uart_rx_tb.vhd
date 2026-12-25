@@ -50,7 +50,7 @@ begin
             if run("receive_byte") then
                 wait for 100 ns;
                 rst <= '0';
-                rx <= '0'; -- Start bit
+                rx  <= '0'; -- Start bit
                 wait for bit_period;
 
                 for i in 0 to 7 loop -- Data bits, least significant first
@@ -61,6 +61,20 @@ begin
                 wait until rx_valid = '1' for bit_period;
                 check_equal(rx_valid, '1', "No valid pulse");
                 check_equal(rx_byte, test_byte, "Wrong byte received");
+
+            elsif run("bad_stop_bit") then
+                wait for 100 ns;
+                rst <= '0';
+                rx  <= '0'; -- Start bit
+                wait for bit_period;
+
+                for i in 0 to 7 loop -- Data bits, least significant first
+                    rx <= test_byte(i);
+                    wait for bit_period;
+                end loop;
+                rx <= '0'; -- Bad stop bit
+                wait until rx_valid = '1' for bit_period;
+                check_equal(rx_valid, '0', "Pulse on bad stop bit");
             end if;
         end loop;
         test_runner_cleanup(runner);
