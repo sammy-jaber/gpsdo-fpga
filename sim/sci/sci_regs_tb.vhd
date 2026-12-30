@@ -91,10 +91,10 @@ begin
 
             elsif run("bad_address") then
                 wait for 100 ns;
-                rst       <= '0';
-                reg_addr  <= x"FF";
+                rst      <= '0';
+                reg_addr <= x"FF";
                 wait for 100 ns;
-                check_equal(addr_ok, '0', "Bad addresss accepted");
+                check_equal(addr_ok, '0', "Bad address accepted");
                 check_equal(addr_writable, '0', "Bad address writable");
                 check_equal(reg_rdata, std_logic_vector'(x"00000000"), "Bad address returned data");
             end if;
