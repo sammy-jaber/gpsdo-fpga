@@ -118,7 +118,6 @@ begin
                         if rx_sync(1) = '1' then
                             data_valid <= '1';
                         end if;
-
                         clk_count <= 0;
                         state     <= idle;
                     end if;

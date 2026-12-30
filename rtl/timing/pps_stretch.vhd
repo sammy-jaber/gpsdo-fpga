@@ -39,12 +39,13 @@ begin
             if pps_in = '1' then
                 prescaler   <= (others => '0');
                 width_count <= (others => '0');
-                if pps_width_us /= 0 then -- Width of zero turns the output off.
+                -- Width of zero turns the output off.
+                if pps_width_us /= 0 then 
                     pps_stretched <= '1';
                 end if;
 
             elsif pps_stretched = '1' then
-                if width_count >= pps_width_us then -- Safety net if the setting is lowered mid-pulse.
+                if width_count >= pps_width_us then -- Safety net if the setting is lowered mid-pulse
                     pps_stretched <= '0';
 
                 elsif prescaler = 9 then

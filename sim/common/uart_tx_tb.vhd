@@ -52,13 +52,12 @@ begin
             if run("transmit_byte") then
                 wait for 100 ns;
                 rst <= '0';
-
                 tx_byte  <= test_byte; -- Hand over the byte
                 tx_start <= '1';       -- Pulse start for one clock
                 wait for 100 ns;
                 tx_start <= '0';
                 check_equal(tx_busy, '1', "Not busy after start");
-            
+
                 wait until tx = '0' for bit_period; -- Wait for the start bit
                 check_equal(tx, '0', "No start bit");
 
