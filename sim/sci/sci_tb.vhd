@@ -59,6 +59,8 @@ begin
 
     -- Clock generation
     clk <= not clk after 50 ns;
+
+    -- Send commands and check the replies
     p_check : process
         -- Send one byte down sci_rx, like a PC would
         procedure send_byte (data : std_logic_vector(7 downto 0)) is
@@ -88,14 +90,39 @@ begin
             if run("read_id") then
                 wait for 100 ns;
                 rst <= '0';
-                send_byte (x"52");
-                send_byte (x"00");
-                receive_byte (x"4b");
-                receive_byte (x"00");
-                receive_byte (x"47");
-                receive_byte (x"50");
-                receive_byte (x"53");
-                receive_byte (x"44");
+                send_byte(x"52");    -- R
+                send_byte(x"00");    -- ID address
+                receive_byte(x"4B"); -- K
+                receive_byte(x"00"); -- Address echo
+                receive_byte(x"47"); -- "GPSD"
+                receive_byte(x"50");
+                receive_byte(x"53");
+                receive_byte(x"44");
+
+            elsif run("read_back") then
+                wait for 100 ns;
+                rst <= '0';
+                send_byte(x"57"); -- W
+                send_byte(x"01"); -- PPS width address
+                send_byte(x"00"); -- Data, MSB first
+                send_byte(x"00");
+                send_byte(x"03");
+                send_byte(x"E8");
+                send_byte(x"52");    -- R
+                send_byte(x"01");    -- PPS width address
+                receive_byte(x"4B"); -- K
+                receive_byte(x"01"); -- Address echo
+                receive_byte(x"00"); -- Data, MSB first
+                receive_byte(x"00");
+                receive_byte(x"03");
+                receive_byte(x"E8");
+                check_equal(pps_width_us, 1000, "PPS width not updated");
+
+            elsif run("error") then
+                wait for 100 ns;
+                rst <= '0';
+                send_byte(x"FF");    -- Bad command byte
+                receive_byte(x"45"); -- E
             end if;
         end loop;
         test_runner_cleanup(runner);
