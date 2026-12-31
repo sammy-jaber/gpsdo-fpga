@@ -15,7 +15,7 @@ use ieee.numeric_std.all;
 
 entity sci_parser is
     generic (
-        clk_freq_hz : natural := 10000000
+        clk_freq_hz : natural := 10_000_000
     );
     port (
         clk           : in std_logic;

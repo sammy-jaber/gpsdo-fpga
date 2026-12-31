@@ -18,8 +18,8 @@ use ieee.numeric_std.all;
 
 entity uart_rx is
     generic (
-        clk_freq_hz : natural := 10000000;
-        baud_rate   : natural := 115200
+        clk_freq_hz : natural := 10_000_000;
+        baud_rate   : natural := 115_200
     );
     port (
         clk      : in std_logic;

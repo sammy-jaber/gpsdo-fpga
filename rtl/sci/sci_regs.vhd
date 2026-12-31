@@ -48,7 +48,7 @@ begin
     p_reg_write : process (clk, rst)
     begin
         if rst = '1' then
-            pps_width_reg <= to_unsigned(100000, 19); -- 100 ms default
+            pps_width_reg <= to_unsigned(100_000, 19); -- 100 ms default
 
         elsif rising_edge(clk) then
             if reg_wr = '1' and reg_addr = x"01" then

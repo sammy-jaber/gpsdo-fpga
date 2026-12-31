@@ -13,7 +13,7 @@ use ieee.numeric_std.all;
 
 entity pps_timing is
     generic (
-        count_max : natural := 9999999 -- 10 MHz clock, so 10 million cycles for 1 second
+        count_max : natural := 9_999_999 -- 10 MHz clock, so 10 million cycles for 1 second
     );
     port (
         clk        : in std_logic;
