@@ -5,9 +5,9 @@
 --
 -- Description:
 --   Generic SPI master with a single chip select. Sends and receives one
---   byte at a time, MSB first. Chip select stays low across bytes until a
---   byte marked as the last one has been sent, so transfers can be any
---   length.
+--   byte at a time, MSB first by default. Chip select stays low across
+--   bytes until a byte marked as the last one has been sent, so transfers
+--   can be any length.
 --
 --   Set clk_freq_hz to the input clock in hertz, and sclk_freq_hz to the
 --   wanted SPI clock in hertz. The SPI clock can be at most half the input
@@ -34,8 +34,10 @@ entity spi_master is
         clk_freq_hz      : natural              := 10_000_000;
         sclk_freq_hz     : natural              := 1_000_000;
         spi_mode         : natural range 0 to 3 := 0;
-        cs_inactive_clks : natural              := 1
+        cs_inactive_clks : natural              := 1;
+        lsb_first        : boolean              := false
     );
+
     port (
         clk : in std_logic;
         rst : in std_logic;
@@ -96,7 +98,8 @@ begin
     cs_n     <= cs_n_reg;
     mosi     <= mosi_reg;
     rx_byte  <= shift_reg;
-    tx_ready <= '1' when state = idle else '0';
+    tx_ready <= '1' when state = idle else
+        '0';
 
     -- Shift bytes out on mosi and in from miso
     p_spi_master : process (clk, rst)
@@ -121,7 +124,11 @@ begin
                     if tx_dv = '1' then
                         cs_n_reg  <= '0';
                         shift_reg <= tx_byte;
-                        mosi_reg  <= tx_byte(7);
+                        if lsb_first then
+                            mosi_reg <= tx_byte(0);
+                        else
+                            mosi_reg <= tx_byte(7);
+                        end if;
                         last_byte <= tx_last;
                         clk_count <= 0;
                         bit_index <= 0;
@@ -136,9 +143,17 @@ begin
 
                         -- Sample miso on one edge, change mosi on the other
                         if (sclk_reg = cpol) = (cpha = '0') then
-                            shift_reg <= shift_reg(6 downto 0) & miso;
+                            if lsb_first then
+                                shift_reg <= miso & shift_reg(7 downto 1);
+                            else
+                                shift_reg <= shift_reg(6 downto 0) & miso;
+                            end if;
                         else
-                            mosi_reg <= shift_reg(7);
+                            if lsb_first then
+                                mosi_reg <= shift_reg(0);
+                            else
+                                mosi_reg <= shift_reg(7);
+                            end if;
                         end if;
 
                         -- Trailing edge ends a bit
