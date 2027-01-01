@@ -90,6 +90,7 @@ architecture rtl of spi_master is
     signal cs_count  : integer range 0 to cs_inactive_clks      := 0;
     signal cs_n_reg  : std_logic                                := '1';
     signal mosi_reg  : std_logic                                := '0';
+    signal rx_dv_reg : std_logic                                := '0';  
 
 begin
 
@@ -98,8 +99,8 @@ begin
     cs_n     <= cs_n_reg;
     mosi     <= mosi_reg;
     rx_byte  <= shift_reg;
-    tx_ready <= '1' when state = idle else
-        '0';
+    tx_ready <= '1' when state = idle else '0';
+    rx_dv <= rx_dv_reg;
 
     -- Shift bytes out on mosi and in from miso
     p_spi_master : process (clk, rst)
@@ -113,10 +114,10 @@ begin
             sclk_reg  <= cpol;
             cs_count  <= 0;
             cs_n_reg  <= '1';
-            rx_dv     <= '0';
+            rx_dv_reg <= '0';
             mosi_reg  <= '0';
         elsif rising_edge(clk) then
-            rx_dv <= '0';
+            rx_dv_reg <= '0';
 
             case state is
                     -- Wait for a byte to send
@@ -159,7 +160,7 @@ begin
                         -- Trailing edge ends a bit
                         if sclk_reg /= cpol then
                             if bit_index = 7 then
-                                rx_dv <= '1';
+                                rx_dv_reg <= '1';
                                 if last_byte = '1' then
                                     cs_n_reg <= '1';
                                     cs_count <= cs_inactive_clks;

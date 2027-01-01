@@ -14,4 +14,12 @@ for f in (root / "pkg").rglob("*.vhd"):
 for f in (root / "sim").rglob("*_tb.vhd"):
     lib.add_source_file(f)
 
+tb = lib.test_bench("spi_master_tb")
+for mode in range(4):
+    for lsb in [False, True]:
+        tb.add_config(
+            name=f"mode{mode}_lsb{lsb}",
+            generics=dict(spi_mode=mode, lsb_first=lsb),
+        )
+
 vu.main()
