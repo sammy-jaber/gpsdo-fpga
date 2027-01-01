@@ -16,7 +16,11 @@ library vunit_lib;
 context vunit_lib.vunit_context;
 
 entity spi_master_tb is
-    generic (runner_cfg : string);
+    generic (
+        runner_cfg : string;
+        spi_mode   : natural := 0;
+        lsb_first  : boolean := false
+    );
 end entity spi_master_tb;
 
 architecture sim of spi_master_tb is
@@ -36,6 +40,10 @@ architecture sim of spi_master_tb is
 begin
     -- Instantiate the SPI master
     u_spi_master : entity work.spi_master
+        generic map(
+            spi_mode  => spi_mode,
+            lsb_first => lsb_first
+        )
         port map(
             clk      => clk,
             rst      => rst,
