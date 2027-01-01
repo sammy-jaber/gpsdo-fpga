@@ -49,7 +49,8 @@ architecture rtl of uart_tx is
     signal busy_reg  : std_logic                           := '0';
 
 begin
-
+    
+    -- Drive the outputs
     tx      <= tx_reg;
     tx_busy <= busy_reg;
 
