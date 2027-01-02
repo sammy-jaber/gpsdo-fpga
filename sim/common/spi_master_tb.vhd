@@ -41,8 +41,9 @@ begin
     -- Instantiate the SPI master
     u_spi_master : entity work.spi_master
         generic map(
-            spi_mode  => spi_mode,
-            lsb_first => lsb_first
+            spi_mode         => spi_mode,
+            lsb_first        => lsb_first,
+            cs_inactive_clks => 20
         )
         port map(
             clk      => clk,
@@ -117,6 +118,23 @@ begin
                 check_equal(rx_byte, std_logic_vector'(x"EF"), "Wrong byte received");
                 wait for 100 ns;
                 check_equal(cs_n, '1', "Chip select not released");
+
+            elsif run("cs_gap") then
+                wait for 100 ns;
+                rst <= '0';
+
+                send_byte(x"A5", '1');
+                wait until rx_dv = '1' for 20 us;
+                check_equal(rx_dv, '1', "No byte received");
+
+                -- Partway through the gap
+                wait for 1 us;
+                check_equal(cs_n, '1', "Chip select not released");
+                check_equal(tx_ready, '0', "Ready before the gap ended");
+
+                -- After the gap
+                wait for 2 us;
+                check_equal(tx_ready, '1', "Not ready after the gap");
             end if;
         end loop;
         test_runner_cleanup(runner);
